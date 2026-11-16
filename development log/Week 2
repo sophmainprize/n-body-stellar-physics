@@ -1,0 +1,177 @@
+# Week 2 — Building a General N-Body Gravitational Simulation
+
+## Objective
+
+The objective of Week 2 was to extend the initial two-body gravitational simulation into a general N-body simulation capable of modelling the gravitational interactions between multiple stars.
+
+The focus was on developing a reusable gravitational acceleration calculator, introducing gravitational softening, implementing a numerical integration method and visualising the resulting stellar trajectories.
+
+## 1. Generalising the Initial Conditions
+
+The simulation was extended from two stars to a four-star system.
+
+Each star was assigned:
+- A mass of 1.0 (in dimensionless simulation units).
+- An initial position in two-dimensional space.
+- An initial velocity.
+
+The four stars were arranged symmetrically around the origin and the gravitational constant remained set to G = 1.0, allowing the simulation to use dimensionless units.
+
+The initial positions and velocities were stored separately to preserve the original conditions when resetting and rerunning the simulation.
+
+## 2. Developing the N-Body Acceleration Calculator
+
+A general acceleration function was developed to calculate the gravitational acceleration acting on every star.
+
+The function uses two nested loops to calculate the gravitational contribution from every other star.
+
+For each pair of stars, the displacement vector and distance are calculated before determining the gravitational acceleration.
+
+The Newtonian gravitational acceleration is:
+
+aᵢⱼ = Gmⱼ rᵢⱼ / |rᵢⱼ|³
+
+where:
+- G is the gravitational constant.
+- mⱼ is the mass of the star exerting the gravitational influence.
+- rᵢⱼ is the displacement vector from star i to star j.
+
+Self-interactions were excluded as a star does not exert gravitational acceleration on itself.
+
+The function successfully calculated the accelerations of all stars in the system.
+
+## 3. Testing Newton's Third Law
+
+The acceleration calculations were tested using Newton's third law.
+
+The forces between pairs of stars should be equal in magnitude and opposite in direction.
+
+The total force was calculated using:
+
+F_total = Σ mᵢaᵢ
+
+The resulting total force was:
+
+[0, 0]
+
+This confirmed that the internal gravitational forces balanced correctly for the tested configuration.
+
+## 4. Introducing Gravitational Softening
+
+Gravitational softening was introduced to prevent numerical problems when stars approach extremely close distances.
+
+A softening parameter of ε = 0.1 was selected.
+
+The softened gravitational acceleration is:
+
+aᵢⱼ = Gmⱼ rᵢⱼ / (|rᵢⱼ|² + ε²)^(3/2)
+
+This modification prevents the denominator from approaching zero during close encounters.
+
+The softened acceleration function was tested against the original gravitational calculation.
+
+A test involving two stars at exactly the same position produced finite accelerations of [0, 0]. This confirmed that the numerical singularity was avoided. The result occurs because the displacement vector is zero. It does not imply that overlapping stars have no physical gravitational interaction.
+
+## 5. Implementing the Leapfrog Integration Method
+
+The simulation was extended to evolve the positions and velocities of all four stars over time.
+
+The leapfrog integration method was implemented.
+
+Each integration step involved:
+
+1. Updating velocities by half a timestep using the current accelerations.
+2. Updating positions using the half-step velocities.
+3. Recalculating gravitational accelerations at the new positions.
+4. Completing the velocity update using the new accelerations.
+
+The simulation parameters were:
+
+Timestep (dt): 0.001
+Total simulation time: 10.0
+Number of integration steps: 10,000
+Number of recorded configurations: 10,001
+Number of stars: 4 
+
+The simulation was completed successfully, recording the initial configuration and every subsequent set of stellar positions.
+
+## 6. Visualising the Stellar Trajectories
+
+The recorded positions were converted into a NumPy array with dimensions:
+
+(10001, 4, 2)
+
+These dimensions represent:
+- 10,001 recorded time points.
+- 4 stars.
+- 2 spatial coordinates (x and y).
+
+Matplotlib was used to plot the trajectories of all four stars on the same graph.
+
+The resulting plot showed interacting stellar trajectories rather than simple circular orbits.
+
+This demonstrated how the gravitational influence of multiple bodies changes the motion of individual stars over time.
+
+## 7. Centre-of-Mass Validation
+
+The centre of mass was calculated throughout the simulation to test whether the system's overall motion was being preserved.
+
+The centre-of-mass equation is:
+
+r_COM = Σ(mᵢrᵢ) / Σmᵢ
+
+Because the initial system was symmetric and had zero total momentum, the centre of mass was expected to remain stationary at the origin.
+
+The results were:
+
+Initial centre of mass: (0, 0)
+Final x-coordinate: -3.44 × 10⁻¹⁵ 
+Final y-coordinate: -7.88 × 10⁻¹⁵ 
+Maximum displacement: 8.97 × 10⁻¹⁵
+
+The maximum displacement was effectively zero.
+
+The extremely small deviation was attributed to floating-point numerical precision.
+
+This provided a successful validation of the simulation's centre-of-mass behaviour.
+
+## 8. Problems and Lessons Learned
+
+Several important programming and numerical concepts were developed during Week 2.
+
+- Generalising the gravitational acceleration function using nested loops.
+- Understanding how displacement vectors determine gravitational acceleration.
+- Using NumPy arrays to store and update multiple particle positions and velocities.
+- Understanding why gravitational softening is useful in numerical simulations.
+- Implementing a leapfrog integration scheme.
+- Recording simulation data at every timestep.
+- Understanding the importance of preserving original initial conditions using `.copy()`.
+- Using conservation of the centre of mass as a numerical validation test.
+
+One issue encountered was accidentally saving updated positions and velocities as the initial conditions. This was corrected by recreating the original configuration and explicitly saving copies before running the simulation.
+
+## 9. Week 2 Outcome
+
+Week 2 successfully extended the original two-body simulation into a four-body gravitational simulation.
+
+The acceleration calculator, gravitational softening and leapfrog integration scheme were implemented successfully.
+
+The simulation completed 10,000 integration steps over 10 simulation time units, producing a visualisation of the stellar trajectories.
+
+The centre-of-mass validation also demonstrated excellent numerical agreement with the expected physical behaviour.
+
+The simulation currently represents an idealised four-body system rather than a realistic stellar cluster. Further development is required to investigate larger systems and compare the accuracy of different numerical integration methods.
+
+## 10. Next Steps — Week 3
+
+The next stage will investigate the accuracy and stability of different numerical integration methods.
+
+Planned tasks:
+
+- Implement or revisit the Euler integration method.
+- Implement the fourth-order Runge-Kutta (RK4) method.
+- Compare Euler, RK4 and leapfrog integration.
+- Investigate how timestep size affects numerical accuracy.
+- Compare the resulting trajectories and conservation properties.
+
+The aim is to understand how the choice of numerical integration method influences the accuracy of gravitational N-body simulations.
