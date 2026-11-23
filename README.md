@@ -37,6 +37,38 @@ The project is currently in development.
 
 The current simulation is an idealised four-body system. Development towards a larger stellar cluster simulation is ongoing.
 
+### Week 3 — Numerical Integration Comparison
+
+- Implemented three numerical integration methods: explicit Euler, fourth-order Runge–Kutta (RK4) and leapfrog.
+- Developed a reusable RK4 integration function using four intermediate stages.
+- Developed a reusable leapfrog kick-drift-kick integration function.
+- Simulated the same four-star system using all three integration methods.
+- Used identical initial conditions, timestep and simulation duration to ensure a consistent comparison.
+- Recorded positions and velocities throughout each simulation.
+- Compared stellar trajectories produced by the different integration methods.
+- Quantified positional differences between the simulated trajectories.
+- Developed a total energy calculation function incorporating kinetic energy and softened gravitational potential energy.
+- Calculated total energy throughout each simulation.
+- Compared energy conservation and calculated maximum relative energy errors.
+
+#### Numerical Integration Results
+
+The simulations used a timestep of 0.001 over a total duration of 10 time units, giving 10,000 integration steps.
+
+The initial total energy was approximately -3.640135.
+
+Maximum relative energy errors:
+
+Explicit Euler: 57.0765% 
+RK4: 0.0000441% 
+Leapfrog: 0.1989%
+
+RK4 demonstrated the smallest maximum energy deviation over the simulated interval, followed by leapfrog. Explicit Euler exhibited substantial energy drift.
+
+The maximum positional difference between RK4 and leapfrog for Star 1 was approximately 4.245 × 10⁻⁵, demonstrating close agreement between their predicted trajectories.
+
+These results demonstrate the importance of numerical integration method selection when modelling gravitational systems.
+
 ## Repository Structure
 
 ```text
@@ -44,7 +76,8 @@ n-body-stellar-dynamics/
 │
 ├── notebooks/
 │   ├── 01_initial_conditions.ipynb
-│   └── 02_n_body_gravity.ipynb
+│   ├── 02_n_body_gravity.ipynb
+│   └── 03_integrator_comparison.ipynb
 │
 ├── src/
 │
@@ -77,26 +110,43 @@ n-body-stellar-dynamics/
 
 ### Newtonian Gravity
 
-The gravitational acceleration between two bodies is calculated using Newton's law of universal gravitation.
+The gravitational acceleration between bodies is calculated using Newton's law of universal gravitation.
 
 ### Gravitational Softening
 
 A softening parameter is introduced to prevent numerical singularities during close encounters.
 
+The softened gravitational acceleration is calculated using:
+
+\[
+\mathbf{a}_i =
+\sum_{j\ne i}
+\frac{Gm_j\mathbf{r}_{ij}}
+{(r_{ij}^{2}+\epsilon^{2})^{3/2}}
+\]
+
 ### Numerical Integration
 
-The project currently includes:
-- Explicit Euler integration.
-- Leapfrog integration.
+The project currently includes three numerical integration methods:
 
-Further integration methods will be implemented and compared as the project develops.
+- Explicit Euler integration.
+- Fourth-order Runge–Kutta (RK4) integration.
+- Leapfrog kick-drift-kick integration (velocity Verlet).
+
+These methods have been compared using trajectory evolution and energy conservation.
+
+### Energy Conservation
+
+The simulation calculates kinetic energy, softened gravitational potential energy and total energy.
+
+Energy conservation is used to evaluate the numerical behaviour of the different integration methods.
 
 ## Installation
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/n-body-stellar-dynamics.git
+git clone https://github.com/sophmainprize/n-body-stellar-dynamics.git
 ```
 
 Navigate into the project directory:
@@ -130,6 +180,7 @@ The notebooks are numbered in the order they were developed:
 
 1. `01_initial_conditions.ipynb` — initial conditions and two-body gravitational simulation.
 2. `02_n_body_gravity.ipynb` — general N-body acceleration calculations, gravitational softening and four-body simulation.
+3. `03_integrator_comparison.ipynb` — implementation and comparison of Euler, RK4 and leapfrog integration methods, including energy conservation analysis.
 
 Run the notebook cells in order to reproduce the calculations and visualisations.
 
@@ -145,17 +196,20 @@ The development log records the physical principles, programming methods, numeri
 
 Planned work includes:
 
-- Comparing Euler, RK4 and leapfrog integration methods.
+- Developing a reusable and modular simulation engine.
 - Investigating the effects of timestep size on numerical accuracy.
 - Developing larger stellar systems.
 - Introducing realistic cluster initial conditions.
-- Investigating virial equilibrium.
+- Investigating virial equilibrium and the virial theorem.
 - Analysing energy and angular momentum conservation.
 - Exploring how particle number and initial conditions affect cluster evolution.
+- Comparing numerical integration methods over longer simulation durations.
 - Producing a final scientific report.
 
 ## Author
 
 Soph Mainprize
-Physics with Astrophysics MPhys student  
+
+Physics with Astrophysics MPhys student
+
 Newcastle University

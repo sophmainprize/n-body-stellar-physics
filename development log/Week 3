@@ -1,0 +1,170 @@
+## Week 3 — Numerical Integration Comparison
+
+**Objective:** Investigate how accurately different numerical integration methods reproduce the dynamical evolution of the same gravitational system.
+
+### 1. Overview
+
+This week focused on implementing and comparing three numerical integration methods:
+
+- Explicit Euler
+- Fourth-order Runge–Kutta (RK4)
+- Leapfrog 
+
+All three methods were applied to the same four-star gravitational system, using identical initial conditions, gravitational softening, timestep and simulation duration.
+
+The purpose was to investigate how the choice of numerical integration method influences trajectory accuracy and energy conservation.
+
+### 2. Simulation configuration
+
+The following parameters were used:
+
+Number of stars: 4
+Stellar masses: 1.0 each
+Gravitational constant (G):1.0
+Softening parameter (ε): 0.1
+Timestep (Δt): 0.001
+Simulation duration: 10.0
+Integration steps: 10,000 
+Recorded configurations: 10,001
+
+All simulations started from identical positions and velocities to ensure a fair comparison.
+
+### 3. Explicit Euler integration
+
+Implemented the forward Euler method using:
+
+r(n+1) = r(n) + v(n)Δt
+
+v(n+1) = v(n) + a(n)Δt
+
+The method calculates updated positions and velocities using the current velocities and accelerations.
+
+A complete simulation was performed, recording both positions and velocities at every timestep.
+
+### 4. Fourth-order Runge–Kutta integration
+
+Implemented a fourth-order Runge–Kutta integrator (RK4).
+
+A derivative function was developed to calculate the rates of change of positions and velocities.
+
+The four RK4 stages (k1, k2, k3 and k4) were implemented and combined using the standard weighted average:
+
+y(n+1) = y(n) + (Δt/6)(k1 + 2k2 + 2k3 + k4)
+
+These stages evaluate the system at the beginning, midpoint and end of each timestep.
+
+The implementation was then converted into a reusable `rk4_step()` function and used to perform the complete simulation.
+
+### 5. Leapfrog integration
+
+Implemented the kick-drift-kick version of leapfrog, also known as velocity Verlet.
+
+The method updates velocities by half a timestep, advances positions by a full timestep, recalculates accelerations and completes the velocity update.
+
+A reusable `leapfrog_step()` function was developed.
+
+The complete simulation was performed using the same initial conditions and timestep as Euler and RK4.
+
+### 6. Trajectory comparison
+
+The trajectories of all three methods were compared.
+
+The results showed:
+
+- Euler diverged noticeably from the other two methods.
+- RK4 and leapfrog produced very similar trajectories.
+- The maximum positional difference between RK4 and leapfrog for Star 1 was approximately 4.245 × 10⁻⁵.
+- The maximum positional difference between Euler and RK4 was approximately 2.034.
+
+This demonstrated that the numerical integration method has a significant influence on the predicted dynamical evolution.
+
+### 7. Energy conservation analysis
+
+A total energy calculation function was developed to calculate kinetic and gravitational potential energy.
+
+Kinetic energy:
+
+E_kinetic = Σ (1/2)mᵢvᵢ²
+
+Softened gravitational potential energy:
+
+E_potential = -Σ(i<j) Gmᵢmⱼ / √(rᵢⱼ² + ε²)
+
+Total energy:
+
+E_total = E_kinetic + E_potential
+
+The initial energy of the system was:
+
+Kinetic energy: 0.180000
+Potential energy: -3.820135
+Total energy: -3.640135
+
+Energy was calculated at every recorded timestep for all three integration methods.
+
+### 8. Numerical results
+
+The maximum absolute energy deviations were:
+
+Euler: 2.077662
+RK4: 0.000001607
+Leapfrog: 0.007240
+
+The final energy deviations were:
+
+Euler: +1.989498
+RK4: -0.000001242 
+Leapfrog: +0.000285335
+
+The maximum relative energy errors were:
+
+Euler: 57.0765% 
+RK4: 0.0000441%
+Leapfrog: 0.1989%
+
+RK4 demonstrated the smallest energy deviation over the simulated interval.
+
+Leapfrog also maintained relatively good energy conservation, although its maximum deviation was greater than RK4's in this experiment.
+
+Explicit Euler exhibited substantial energy drift.
+
+### 9. Interpretation and scientific discussion
+
+The results demonstrate that numerical integration methods can produce significantly different predictions when applied to the same gravitational system.
+
+Explicit Euler performed poorly because numerical errors accumulated throughout the simulation.
+
+RK4 produced exceptionally small energy deviations over the chosen simulation duration and timestep. Its higher-order integration scheme provided a more accurate approximation of the system's evolution in this experiment.
+
+Leapfrog also performed well. As a symplectic integration method, it has favourable long-term energy behaviour for gravitational systems. However, this does not guarantee that it will have a smaller energy error than RK4 over every simulation interval.
+
+The results are specific to the initial configuration, gravitational softening parameter, timestep and simulation duration used. Further experiments with different timesteps and longer simulation durations would be needed to investigate the methods more generally.
+
+### 10. Problems encountered and lessons learned
+
+- Implemented three different integration methods for the same physical system.
+- Learned how RK4 estimates derivatives at four stages within each timestep.
+- Developed reusable integration functions to avoid duplicating code.
+- Recorded both positions and velocities to enable energy calculations.
+- Learned the importance of using a consistent gravitational potential when evaluating energy conservation.
+- Distinguished between trajectory agreement and absolute numerical accuracy.
+- Investigated the differences between conventional accuracy and the long-term energy properties of symplectic integrators.
+
+### 11. Week 3 conclusion
+
+Successfully implemented and compared explicit Euler, RK4 and leapfrog integration.
+
+RK4 achieved the smallest maximum relative energy error at approximately 0.0000441%, followed by leapfrog at approximately 0.1989%. Euler produced a much larger error of approximately 57.0765%.
+
+The experiment demonstrated the importance of selecting an appropriate numerical integration method when modelling gravitational dynamics.
+
+### 12. Next steps — Week 4
+
+Develop a reusable simulation engine to organise the gravitational calculations and numerical integration methods.
+
+Planned work:
+
+- Refactor simulation components into reusable functions.
+- Organise the simulation code into a more modular structure.
+- Separate initial conditions, force calculations and integration routines.
+- Prepare the simulation framework for larger stellar systems.
