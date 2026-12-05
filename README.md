@@ -12,74 +12,86 @@ The long-term objective is to investigate:
 
 ## Current Progress
 
-The project is currently in development.
+### Week 1 — Initial Conditions and Two-Body Gravity
 
-### Week 1 — Two-Body Simulation
-
-- Established initial conditions for a binary star system.
+- Established initial conditions for a two-body gravitational system.
 - Implemented Newtonian gravitational acceleration.
-- Verified equal and opposite gravitational forces.
-- Developed an explicit Euler integration scheme.
-- Simulated and visualised a two-body orbit.
-- Recorded positions and calculated the system's energy.
-- Investigated energy drift associated with explicit Euler integration.
-- Tested centre-of-mass conservation.
+- Verified equal and opposite gravitational forces using Newton's third law.
+- Developed an initial orbital simulation using explicit Euler integration.
+- Investigated numerical energy drift and centre-of-mass conservation.
 
-### Week 2 — General N-Body Simulation
+### Week 2 — Generalising to N-Body Systems
 
-- Extended the simulation to four interacting stars.
-- Developed a general N-body gravitational acceleration calculator.
-- Introduced gravitational softening to handle close encounters numerically.
-- Implemented leapfrog kick-drift-kick integration.
-- Simulated four stars over 10,000 timesteps.
-- Recorded and visualised stellar trajectories.
-- Verified centre-of-mass conservation, with a maximum displacement of approximately 8.97 × 10⁻¹⁵.
-
-The current simulation is an idealised four-body system. Development towards a larger stellar cluster simulation is ongoing.
+- Extended the simulation to multiple interacting stars.
+- Implemented a generalised N-body gravitational acceleration calculator.
+- Introduced gravitational softening to handle close particle interactions.
+- Implemented leapfrog integration.
+- Simulated a four-star gravitational system.
+- Investigated centre-of-mass conservation.
+- Visualised stellar trajectories.
 
 ### Week 3 — Numerical Integration Comparison
 
-- Implemented three numerical integration methods: explicit Euler, fourth-order Runge–Kutta (RK4) and leapfrog.
-- Developed a reusable RK4 integration function using four intermediate stages.
-- Developed a reusable leapfrog kick-drift-kick integration function.
-- Simulated the same four-star system using all three integration methods.
-- Used identical initial conditions, timestep and simulation duration to ensure a consistent comparison.
-- Recorded positions and velocities throughout each simulation.
-- Compared stellar trajectories produced by the different integration methods.
-- Quantified positional differences between the simulated trajectories.
-- Developed a total energy calculation function incorporating kinetic energy and softened gravitational potential energy.
-- Calculated total energy throughout each simulation.
-- Compared energy conservation and calculated maximum relative energy errors.
+- Implemented explicit Euler, fourth-order Runge–Kutta (RK4) and leapfrog integration.
+- Developed reusable timestep functions for each method.
+- Compared the trajectories produced by different integration methods.
+- Investigated numerical energy conservation.
+- Analysed the accuracy and stability of each method for the four-star system.
 
-#### Numerical Integration Results
+Maximum absolute energy deviations over the simulation:
 
-The simulations used a timestep of 0.001 over a total duration of 10 time units, giving 10,000 integration steps.
+Euler: 2.07766
+RK4: 0.00000161
+Leapfrog: 0.00724045
 
-The initial total energy was approximately -3.640135.
+These results demonstrate differences in numerical behaviour for the chosen initial conditions, timestep and simulation duration.
 
-Maximum relative energy errors:
+### Week 4 — Modular Simulation Engine
 
-Explicit Euler: 57.0765% 
-RK4: 0.0000441% 
-Leapfrog: 0.1989%
+- Refactored gravitational calculations into a dedicated Python module.
+- Moved Euler, RK4 and leapfrog integration routines into a separate module.
+- Developed a reusable simulation engine capable of selecting between integration methods.
+- Implemented automatic recording of position, velocity and energy histories.
+- Tested all three integration methods through the new simulation engine.
+- Validated the modular implementation against Week 3 results.
+- Produced energy conservation comparison plots.
 
-RK4 demonstrated the smallest maximum energy deviation over the simulated interval, followed by leapfrog. Explicit Euler exhibited substantial energy drift.
+The refactored simulation reproduced the previous numerical results, providing a validation of the modular implementation.
 
-The maximum positional difference between RK4 and leapfrog for Star 1 was approximately 4.245 × 10⁻⁵, demonstrating close agreement between their predicted trajectories.
+## Numerical Methods
 
-These results demonstrate the importance of numerical integration method selection when modelling gravitational systems.
+The project currently implements three numerical integration methods:
+
+Explicit Euler: First-order integration method 
+RK4: Fourth-order Runge–Kutta integration 
+Leapfrog: Symplectic integration method 
+
+The gravitational interactions are modelled using Newtonian gravity with a gravitational softening parameter to reduce numerical singularities during close particle encounters.
+
+## Technologies and Libraries
+
+- **Python** — primary programming language.
+- **NumPy** — numerical calculations and array operations.
+- **Matplotlib** — trajectory visualisation and numerical analysis.
+- **Jupyter Notebook** — interactive development and testing.
+- **Git and GitHub** — version control and project documentation.
 
 ## Repository Structure
 
 ```text
-n-body-stellar-dynamics/
+n-body-stellar-physics/
 │
 ├── notebooks/
 │   ├── 01_initial_conditions.ipynb
 │   ├── 02_n_body_gravity.ipynb
-│   └── 03_integrator_comparison.ipynb
+│   ├── 03_integrator_comparison.ipynb
+│   └── 04_simulation_engine.ipynb
 │
 ├── src/
+│   ├── __init__.py
+│   ├── gravity.py
+│   ├── integrators.py
+│   └── simulation.py
 │
 ├── results/
 │   ├── plots/
@@ -96,76 +108,31 @@ n-body-stellar-dynamics/
 └── .gitignore
 ```
 
-## Technologies and Libraries
-
-- Python
-- NumPy
-- Matplotlib
-- SciPy
-- Pandas
-- Jupyter Notebook
-- Git and GitHub
-
-## Current Physical and Numerical Methods
-
-### Newtonian Gravity
-
-The gravitational acceleration between bodies is calculated using Newton's law of universal gravitation.
-
-### Gravitational Softening
-
-A softening parameter is introduced to prevent numerical singularities during close encounters.
-
-The softened gravitational acceleration is calculated using:
-
-\[
-\mathbf{a}_i =
-\sum_{j\ne i}
-\frac{Gm_j\mathbf{r}_{ij}}
-{(r_{ij}^{2}+\epsilon^{2})^{3/2}}
-\]
-
-### Numerical Integration
-
-The project currently includes three numerical integration methods:
-
-- Explicit Euler integration.
-- Fourth-order Runge–Kutta (RK4) integration.
-- Leapfrog kick-drift-kick integration (velocity Verlet).
-
-These methods have been compared using trajectory evolution and energy conservation.
-
-### Energy Conservation
-
-The simulation calculates kinetic energy, softened gravitational potential energy and total energy.
-
-Energy conservation is used to evaluate the numerical behaviour of the different integration methods.
-
-## Installation
+## Installation and Setup
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/sophmainprize/n-body-stellar-dynamics.git
+git clone https://github.com/sophiemainprize/n-body-stellar-physics.git
 ```
 
 Navigate into the project directory:
 
 ```bash
-cd n-body-stellar-dynamics
+cd n-body-stellar-physics
 ```
 
 Create and activate a virtual environment:
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
 Install the required libraries:
 
 ```bash
-pip install -r requirements.txt
+pip install numpy matplotlib scipy pandas jupyter ipykernel
 ```
 
 Launch Jupyter Notebook:
@@ -174,42 +141,18 @@ Launch Jupyter Notebook:
 jupyter notebook
 ```
 
-## Running the Simulation
-
-The notebooks are numbered in the order they were developed:
-
-1. `01_initial_conditions.ipynb` — initial conditions and two-body gravitational simulation.
-2. `02_n_body_gravity.ipynb` — general N-body acceleration calculations, gravitational softening and four-body simulation.
-3. `03_integrator_comparison.ipynb` — implementation and comparison of Euler, RK4 and leapfrog integration methods, including energy conservation analysis.
-
-Run the notebook cells in order to reproduce the calculations and visualisations.
-
-## Project Development
-
-The project is being developed incrementally, with each stage documented in:
-
-`report/development_log.md`
-
-The development log records the physical principles, programming methods, numerical tests, results and future objectives for each stage.
-
 ## Future Development
 
-Planned work includes:
+The next stages of development will focus on:
 
-- Developing a reusable and modular simulation engine.
-- Investigating the effects of timestep size on numerical accuracy.
-- Developing larger stellar systems.
-- Introducing realistic cluster initial conditions.
-- Investigating virial equilibrium and the virial theorem.
+- Generating realistic stellar cluster initial conditions.
+- Increasing the number of simulated stars.
+- Investigating the virial theorem and virial equilibrium.
 - Analysing energy and angular momentum conservation.
-- Exploring how particle number and initial conditions affect cluster evolution.
-- Comparing numerical integration methods over longer simulation durations.
-- Producing a final scientific report.
+- Investigating the influence of particle number and timestep on numerical accuracy.
+- Comparing the dynamical evolution of systems under different initial conditions.
+- Developing a final scientific report documenting the methodology, results and conclusions.
 
-## Author
+## Project Aim
 
-Soph Mainprize
-
-Physics with Astrophysics MPhys student
-
-Newcastle University
+The overall aim is to develop a structured and scientifically validated computational framework for investigating gravitational N-body dynamics and the numerical methods used to model stellar systems.
